@@ -1,0 +1,52 @@
+﻿//Had to split input into multiple list since they are caped at 999rows.
+//also had to archive/unarchive lists to manage ram usage.
+
+getTime→L₆
+Archive L₂
+99→L
+999→H
+ClrList L₃
+H→dim(L₃)
+
+UnArchive L₁
+For(I,1,dim(L₁))
+:L₁(I)→V
+:L₃(V)+1→L₃(V)
+:End
+Archive L₁
+
+UnArchive L₂
+For(I,1,dim(L₂))
+:L₂(I)→V
+:L₃(V)+1→L₃(V)
+:End
+Archive L₂
+
+1→R
+1→S
+
+For(U,1,3)
+:999→L₃(1)
+:1→Q
+:0→L₃(2)
+:2→P
+:For(I,L,dim(L₃))
+::If L₃(I)>L₃(P)
+Then
+:::I→P
+:::End
+::If L₃(I)<L₃(Q) and L₃(I)>0
+Then
+:::I→Q
+:::End
+::End
+:R*P→R
+:S*Q→S
+:0→L₃(P)
+:0→L₃(Q)
+End
+ClrList L₃
+Disp "part 1:",R
+Disp "part 2:",S
+Disp getTime-L₆
+
