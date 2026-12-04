@@ -23,31 +23,28 @@
 
 		private bool TestSubstring(string barcode, int length) 
 		{
-			var substrings = barcode
-				.Chunk(length)
-				.ToList();
-			var unique = new HashSet<char>();
+			var slask = barcode.Length % length == 0 ? 0 : 1;
+			var chunkCount = barcode.Length / length + slask;
 			for (int i = 0; i < length; i++)
 			{
-				for (int j = 0; j < substrings.Count; j++)
+				int c = 0;
+				for (int j = 0; j < chunkCount; j++)
 				{
-					try
+					var jx = j * length;
+					
+					if(jx+i< barcode.Length)
 					{
-						var d = substrings[j][i];
+						var d = barcode[jx+i];
 						if(d != '?')
 						{
-							unique.Add(d);
+							c = c + d;
+							if(c % d != 0)
+							{
+								return false;
+							}
 						}
-						if (unique.Count > 1)
-						{
-							return false;
-						}
-					}
-					catch (IndexOutOfRangeException e) 
-					{
 					}
 				}
-				unique.Clear();
 			}
 
 			return true;
