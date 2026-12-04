@@ -3,6 +3,7 @@
 	public class Day04
 	{
 
+		//Regex could possible solve this but i dont like Regex
 		public long Solve(IList<string>barcodes)
 		{
 			var result = 0;
