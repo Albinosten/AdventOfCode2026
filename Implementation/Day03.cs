@@ -2,43 +2,60 @@
 {
 	public class Day03
 	{
-		
 		public long FirstPart(List<string> input)
 		{
 			var trees = GetTrees(input);
+			var treesList = trees.ToList(); ;
 
 			var result = 0;
-			foreach(var tree in trees)
+
+			for (int t = 0; t < trees.Count; t++)
 			{
-				for(int distance = 1; distance < 150;distance++)
+				var tree = treesList[t];
+				for (int i = 0; i < trees.Count; i++)
 				{
-					var upperRight = (tree.x + distance, tree.y);
-					var lowerLeft= (tree.x, tree.y+distance);
-					var lowerRight = (tree.x + distance, tree.y + distance);
-					if(trees.Contains(upperRight) && trees.Contains(lowerLeft) && trees.Contains(lowerRight))
+					var distanceX = treesList[i].x - tree.x;
+					var distanceY = treesList[i].y - tree.y;
+
+					if (distanceX > 0 && distanceY == 0)
 					{
-						result++;
+						if (trees.Contains((tree.x + distanceX, tree.y))
+							&& trees.Contains((tree.x, tree.y + distanceX))
+							&& trees.Contains((tree.x + distanceX, tree.y + distanceX)))
+						{
+							result++;
+						}
 					}
 				}
 			}
-
 			return result;
 		}
+
+
 		public long SecondPart(List<string> input)
 		{
 			var trees = GetTrees(input);
+			var treesList = trees.ToList(); ;
 
 			var result = 0;
-			foreach (var tree in trees)
+			
+			for(int t = 0; t < trees.Count; t++)
 			{
-				for (int distance = 1; distance < 150; distance++)
+				var tree = treesList[t];
+				for (int i = 0; i < trees.Count; i++)
 				{
-					for(int offset = 0; offset < 150;offset++)
+					var distanceX = treesList[i].x - tree.x;
+					var distanceY = treesList[i].y - tree.y;
+
+					if(distanceX > 0 && distanceY >= 0 && distanceX + distanceY > 0)
 					{
-						(int x, int y) offsetUpperRight = (tree.x + distance, tree.y + offset);
-						(int x, int y) offsetLowerRight = (offsetUpperRight.x - offset, offsetUpperRight.y + distance);
-						(int x, int y) offsetLowerLeft = (offsetLowerRight.x - distance, offsetLowerRight.y - offset);
-						if (trees.Contains(offsetUpperRight) && trees.Contains(offsetLowerLeft) && trees.Contains(offsetLowerRight))
+						(int x, int y) offsetUpperRight = (tree.x + distanceX, tree.y + distanceY);
+						(int x, int y) offsetLowerRight = (offsetUpperRight.x - distanceY, offsetUpperRight.y + distanceX);
+						(int x, int y) offsetLowerLeft = (offsetLowerRight.x - distanceX, offsetLowerRight.y - distanceY);
+						if (trees.Contains(offsetUpperRight)
+							&& trees.Contains(offsetLowerRight)
+							&& trees.Contains(offsetLowerLeft)
+							)
 						{
 							result++;
 						}
@@ -54,7 +71,7 @@
 			for (int y = 0; y < input.Count; y++)
 			{
 				var row = input[y];
-				for (int x = 0; x < row.Count(); x++)
+				for (int x = 0; x < row.Length; x++)
 				{
 					if (row[x] == '#')
 					{
