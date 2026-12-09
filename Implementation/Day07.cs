@@ -4,7 +4,7 @@ namespace Implementation
 	
 	public class Day07
 	{
-		public (int x, int y) First(List<string> inputs)
+		public (int x, int y) First(List<string> inputs, string o = "")
 		{
 			var instructions = new Dictionary<string, List<string>>();
 			foreach (var input in inputs)
@@ -17,7 +17,8 @@ namespace Implementation
 				instructions[key].Add(input);
 			}
 
-			var shovel = instructions["SHOVEL"];
+			var name = string.IsNullOrEmpty(o) ? "SHOVEL" : o;
+			var shovel = instructions[name];
 			return RunInstruction(shovel.Single(), instructions);
 		}
 		public (int x, int y) Second(List<string> inputs)
@@ -27,7 +28,7 @@ namespace Implementation
 
 
 
-		private (int x, int y) RunInstruction(string instruction
+		public (int x, int y) RunInstruction(string instruction
 			, Dictionary<string, List<string>> instructions) => instruction switch
 		{
 			string s when s.Contains("between") => Between(s, instructions),

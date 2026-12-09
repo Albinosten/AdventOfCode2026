@@ -1,8 +1,4 @@
 ﻿
-using System.Reflection.Metadata;
-using System.Runtime.Serialization;
-using System.Security.Cryptography.X509Certificates;
-
 namespace Implementation
 {
 	public class Day06
@@ -31,7 +27,6 @@ namespace Implementation
 				distances.Add(edge, new Dictionary<int, int>());
 				foreach (var k in map.Keys)
 				{
-					//var distance = GetDistance(edge, k, map, cache);
 					var distance = GetDistance(edge, k, map, cache);
 					distances[edge].Add(k, distance);
 				}
