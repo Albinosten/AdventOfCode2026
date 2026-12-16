@@ -22,7 +22,7 @@ namespace Implementation
 		}
 		public (int x, int y) Second(List<string> inputs)
 		{
-			return new Day07_Second().Second(inputs);
+			return (0,0);
 		}
 
 

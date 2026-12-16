@@ -1,6 +1,6 @@
 ﻿namespace Implementation;
 
-public partial class Day01
+public class Day01
 {
 	public long FirstPart(List<string> input)
 	{
