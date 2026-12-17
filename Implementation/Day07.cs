@@ -1,7 +1,7 @@
 ﻿
 namespace Implementation
 {
-	
+
 	public class Day07
 	{
 		public (int x, int y) First(List<string> inputs, string o = "")

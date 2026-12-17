@@ -6,7 +6,7 @@ namespace Tests;
 public sealed partial class Day08Tests
 {
 	[TestMethod]
-	public void Day01_First_Test()
+	public void Day08_First_Test()
 	{		
 		var day = new Day08();
 		var files = Filereader.GetInputs(day, true);
@@ -16,7 +16,7 @@ public sealed partial class Day08Tests
 	}
 
 	[TestMethod]
-	public void Day01_First()
+	public void Day08_First()
 	{
 		var day = new Day08();
 		var files = Filereader.GetInputs(day);
@@ -26,7 +26,7 @@ public sealed partial class Day08Tests
 	}
 	
 	[TestMethod]
-	public void Day01_Second_Test()
+	public void Day08_Second_Test()
 	{		
 		var day = new Day08();
 		var files = Filereader.GetInputs(day, true);
@@ -36,7 +36,7 @@ public sealed partial class Day08Tests
 	}
 
 	[TestMethod]
-	public void Day01_Second()
+	public void Day08_Second()
 	{
 		var day = new Day08();
 		var files = Filereader.GetInputs(day);

@@ -58,37 +58,37 @@ namespace Tests
 			instruction.UpdateValues("E", (0, 0));
 			instruction.UpdateValues("B", (10, 10));
 			var result = instruction.Execute();
-			Assert.AreEqual((5, 5), result);
+			Assert.AreEqual((5, 5), instruction.Result);
 
 			instruction = new Instruction("D is between E and B");
 			instruction.UpdateValues("D", (0, 0));
 			instruction.UpdateValues("B", (10, 10));
 			result = instruction.Execute();
-			Assert.AreEqual((-10, -10), result);
+			Assert.AreEqual((-10, -10), instruction.Result);
 
 			instruction = new Instruction("D is between E and B");
 			instruction.UpdateValues("D", (0, 0));
 			instruction.UpdateValues("E", (10, 10));
 			result = instruction.Execute();
-			Assert.AreEqual((-10, -10), result);
+			Assert.AreEqual((-10, -10), instruction.Result);
 
 			instruction = new Instruction("D is between E and B");
 			instruction.UpdateValues("E", (10, 10));
 			instruction.UpdateValues("B", (0, 0));
 			result = instruction.Execute();
-			Assert.AreEqual((5, 5), result);
+			Assert.AreEqual((5, 5), instruction.Result);
 
 			instruction = new Instruction("D is between E and B");
 			instruction.UpdateValues("D", (10, 10));
 			instruction.UpdateValues("B", (0, 0));
 			result = instruction.Execute();
-			Assert.AreEqual((20, 20), result);
+			Assert.AreEqual((20, 20), instruction.Result);
 
 			instruction = new Instruction("D is between E and B");
 			instruction.UpdateValues("D", (10, 10));
 			instruction.UpdateValues("E", (0, 0));
 			result = instruction.Execute();
-			Assert.AreEqual((20, 20), result);
+			Assert.AreEqual((20, 20), instruction.Result);
 		}
 
 		[TestMethod]
@@ -97,12 +97,12 @@ namespace Tests
 			var instruction = new Instruction("B is +17,-161 from A");
 			instruction.UpdateValues("A", (0, 0));
 			var result = instruction.Execute();
-			Assert.AreEqual((17, -161), result);
+			Assert.AreEqual((17, -161), instruction.Result);
 			
 			instruction = new Instruction("B is +17,-161 from A");
 			instruction.UpdateValues("B", (0, 0));
 			result = instruction.Execute();
-			Assert.AreEqual((-17, 161), result);
+			Assert.AreEqual((-17, 161), instruction.Result);
 		}
 
 		[TestMethod]
@@ -111,13 +111,13 @@ namespace Tests
 			var instruction = new Instruction("KMSHS is +71,+183 from BK");
 			instruction.UpdateValues("BK", (12807,11985));
 			var result = instruction.Execute();
-			Assert.AreEqual((12878, 12168), result);
+			Assert.AreEqual((12878, 12168), instruction.Result);
 			Assert.IsTrue(instruction.validate());
 
 			instruction = new Instruction("KMSHS is +71,+183 from BK");
 			instruction.UpdateValues("KMSHS", (12878, 12168));
 			result = instruction.Execute();
-			Assert.AreEqual((12807, 11985), result);
+			Assert.AreEqual((12807, 11985), instruction.Result);
 			Assert.IsTrue(instruction.validate());
 		}
 

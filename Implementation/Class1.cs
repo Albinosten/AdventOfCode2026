@@ -3,7 +3,28 @@ using System.Runtime.CompilerServices;
 
 namespace Implementation
 {
+	/*
+	 
+	 A is at 0,2
+SHOVEL is at 1,0
+D is +1,+0 from SHOVEL
+A is between B and C
+D is between B and E
+C is between D and E
+X is -10,+8 from E
 
+(0,0)
+
+A is at 0,2
+SHOVEL is at 1,0
+D is +1,+0 from SHOVEL
+A is between B and C
+D is between B and E
+C is between D and E
+X is -10,+8 from E
+G is between C and F
+H is between E and F
+	 */
 	public class Day07_Second
 	{          
 		public (int x, int y) Second(List<string> inputs)

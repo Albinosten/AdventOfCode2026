@@ -1,7 +1,28 @@
 ﻿namespace Implementation
 {
+	public enum Orientation
+	{
+		Right,Left, Up, Down
+	}
 	public static class Helper
 	{
+		public static Orientation GetOposite(this Orientation orientation) => orientation switch
+		{
+			Orientation.Down => Orientation.Up,
+			Orientation.Up => Orientation.Down,
+			Orientation.Right=> Orientation.Left,
+			Orientation.Left=> Orientation.Right,
+		};
+		public static List<(Point2DKey key, Orientation orientation)> GetNeighbours(this Point2DKey key)
+		{
+			return new List<(Point2DKey, Orientation)>()
+			{
+				(Point2DKey.Create(key.X + 1,key.Y),Orientation.Right),//right
+				(Point2DKey.Create(key.X,key.Y + 1),Orientation.Down),//down
+				(Point2DKey.Create(key.X - 1,key.Y),Orientation.Left),//left
+				(Point2DKey.Create(key.X,key.Y - 1),Orientation.Up),//up
+			};
+		}
 		public static List<List<T>> GetPermutations<T>(this IEnumerable<T> list, int length, bool allowRepetition = false)
 		{
 			var items = list.ToList();

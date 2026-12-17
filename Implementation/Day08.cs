@@ -9,7 +9,7 @@ namespace Implementation
             var passwordLength = int.Parse(input[2].Split(": ")[1]);
             var passwordSeedListCount = (int)Math.Sqrt((passwordStart + passwordLength) * 2) * 2;
 
-            long n = passwordSeedListCount/2-1;
+            long n = passwordSeedListCount / 2;
             long offset = n - passwordSeedList.Count;
             long letterCount = (n * (n+1) / 2) -offset;
 
