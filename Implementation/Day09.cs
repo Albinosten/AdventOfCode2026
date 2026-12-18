@@ -1,4 +1,5 @@
 ﻿using Microsoft.Win32.SafeHandles;
+using System.Diagnostics;
 using System.Drawing;
 
 namespace Implementation
@@ -10,56 +11,106 @@ namespace Implementation
 			var board = this.GetDeterminedBoard(input);
 			return CalculateResult(board);
 		}
-		private bool ShouldAdd(HashSet<Point2DKey> visited, Dictionary<Point2DKey, Point2D> map, Point2DKey nextValue)
+		private bool ShouldAddd(Dictionary<Point2DKey, Point2D> map, Point2DKey nextValue, out int count)
 		{
-			if(visited.Contains(nextValue))
+			count = 0;
+			var start = map[nextValue];
+			var current = start;
+			Point2D previous = null;
+			var newVisited = new HashSet<Point2DKey>() { start.Key};
+
+			while(true)
 			{
-				return false;
+				var next = GetLinked(current, map).FirstOrDefault(x => x != previous);
+				count = newVisited.Count;
+				if(next == start)
+				{
+					if (newVisited.Count == map.Count(x => x.Value.C != '#'))
+					{
+						return true;
+					}
+					return false;
+				}
+				if(next == null)
+				{
+					return true;
+				}
+				if(!newVisited.Add(next.Key))
+				{
+					return true;
+				}
+				previous = current;
+				current = next;
 			}
-			//check for circular patterns that is not all valid map points
-			return true;
 		}
 
-		private List<Point2D> GetLinked(Point2D p, Dictionary<Point2DKey, Point2D> map)
+		private List<Point2D> GetLinked(Point2D p, Dictionary<Point2DKey, Point2D> map, bool acceptDots = false)
 		{
 			var directions = Day09Helper.GetDirections(p.C);
 			var result = new List<Point2D>();
-			foreach (var (neighbour, orientation) in map[p.Key].Neighbours)
+			foreach (var neighbour in map[p.Key].Neighbours)
 			{
-				if (!directions.Contains(orientation) || !map.TryGetValue(neighbour.Key, out var n))
+				if (!directions.Contains(neighbour.orientation) || !map.TryGetValue(neighbour.Neighbour.Key, out var n))
 				{
 					continue;
 				}
-				if (GetValue(n.C) > 0 && Day09Helper.GetDirections(n.C).Contains(orientation.GetOposite()))
+				if ((GetValue(n.C) > 0 || acceptDots && n.C == '.' )&& Day09Helper.GetDirections(n.C).Contains(neighbour.orientation.GetOposite()))
 				{
 					result.Add(n);
 				}
 			}
 			return result;
 		}
+		private class QueueComparer : IComparer<int>
+		{
+			public int Compare(int x, int y)
+			{
+				if(x > y) return -1;
+				if(x < y) return 1;
+				return 0;
+			}
 
-		
+		}
 		public long Second(List<string> input)
 		{
 			var board = this.GetDeterminedBoard(input);
 
 			var guessingValues = new[] { '|', '-', 'F', '7', 'L', 'J', };
 			var stack = new Stack<(Point2D current, HashSet<Point2DKey> visited, Dictionary<Point2DKey, Point2D> map, long currentScore)>();
+			//var queue = new PriorityQueue<(Point2D current, HashSet<Point2DKey> visited, Dictionary<Point2DKey, Point2D> map, long currentScore), int>(new QueueComparer());
+			
 			var n = this.Clone(board);
+			var resultBoad = this.Clone(board);
 			var v = new HashSet<Point2DKey>
 			{
 				//Point2DKey.Create(0, 0)
 			};
 			long maxResult = 0L;
 			stack.Push((n[Point2DKey.Create(0, 0)], v, n, 0));
+			//queue.Enqueue((n[Point2DKey.Create(0, 0)], v, n, 0), 1);
 			this.Print(board, board.Keys.First());
 
 			var minUnmarked = int.MaxValue;
+			long c = 0;
+
+			var stopwatch = new Stopwatch();
+			stopwatch.Start();
+
+			//while (queue.TryDequeue(out var s, out int priority))
 			while (stack.TryPop(out var s))
-			{
+				{
+				c++;
+				if(c%100000 == 0)
+				{
+					this.Print(s.map, s.current.Key);
+					//Console.WriteLine("Priority: " + priority);
+					//Console.WriteLine("Queue count: " + queue.Count);
+					Console.WriteLine("tries: " + c);
+					
+				}
 				if (!s.visited.Contains(s.current.Key) && s.currentScore >= maxResult)//lägga till o kolla antal olösta? kan potentiellt bli om man hittar en enkel lösning först 
 				{
-					if (s.current.C != '.' && AllConnected(s.map))
+					if (s.current.C != '.' && AllConnected(s.map, s.current.Key))
 					{
 						var score = this.CalculateResult(s.map);
 						if (score > maxResult) //small best result 662985 big best result 2663193
@@ -67,29 +118,34 @@ namespace Implementation
 							this.Print(s.map, s.current.Key);
 							Console.WriteLine("Found one result: " + score);
 							maxResult = score;
+							resultBoad = this.Clone(s.map);
 						}
 					}
 					else if (s.current.C != '.')
 					{
 
 
-						var neighbours = s.current
-							.Neighbours
-							.Where(x => Day09Helper.GetDirections(x.Neighbour.C).Contains(x.orientation.GetOposite()))
+						//var neighbours = s.current
+						//.Neighbours
+						//.Where(x => Day09Helper.GetDirections(x.Neighbour.C).Contains(x.orientation.GetOposite()))
+						//.ToList();
+						var neighbours = this.GetLinked(s.current, s.map,true);
+						//neighbours.AddRange(s.current.Neighbours.Where(x => x.Neighbour.C == '.').Select(x => x.Neighbour).ToList())
+						;
 
-							.ToList();
-
-						foreach (var neighbour in neighbours
+						foreach (var neighbour in neighbours.Distinct()
 						)
 						{
 							var newMap = this.Clone(s.map);
-							var newCurrent = newMap[neighbour.Neighbour.Key];
+							var newCurrent = newMap[neighbour.Key];
+							//var newCurrent = newMap[neighbour.Neighbour.Key];
 							var newVisited = s.visited.ToHashSet();
 							newVisited.Add(s.current.Key);
-							if(this.ShouldAdd(newVisited, newMap, newCurrent.Key))
-							{
+							//if(this.ShouldAdd(newVisited, newMap, newCurrent.Key))
+							//{
+								//queue.Enqueue((newCurrent, newVisited, newMap, CalculateResult(newMap)), newVisited.Count);
 								stack.Push((newCurrent, newVisited, newMap, CalculateResult(newMap)));
-							}
+							//}
 						}
 					}
 					else
@@ -105,21 +161,22 @@ namespace Implementation
 							var newCurrent = newMap[s.current.Key];
 							newCurrent.C = value;
 
-
-
 							if(ValidateNewNumber(newCurrent, newMap))
 							{
 								var unmarked = s.map.Count(x => x.Value.CanGuess);
 								if(unmarked < minUnmarked)
 								{
 									minUnmarked = unmarked;
-									Console.WriteLine("Count of unmarked: " + unmarked);
-									this.Print(newMap, newCurrent.Key);
+									Console.WriteLine("Count of unmarked: " + unmarked + "	queue size: " + stack.Count + "	tries: " +c + "	time: " + stopwatch.Elapsed.ToString("hh\\:mm\\:ss\\.ff"));
+									//stopwatch.Restart();
+									//Console.WriteLine("Count of unmarked: " + unmarked + "	queue size: " + queue.Count + "	tries: " +c);
+									//this.Print(newMap, newCurrent.Key);
 								}
 
 								var newVisited = s.visited.ToHashSet();
-								if (this.ShouldAdd(newVisited, newMap, newCurrent.Key))
+								if (this.ShouldAddd(newMap, newCurrent.Key, out var p))
 								{
+									//queue.Enqueue((newCurrent, newVisited, newMap, CalculateResult(newMap)), newVisited.Count);
 									stack.Push((newCurrent, newVisited, newMap, CalculateResult(newMap)));
 								}
 							}
@@ -127,6 +184,7 @@ namespace Implementation
 					}
 				}
 			}
+			this.Print(resultBoad, resultBoad.First().Key);
 
 			return maxResult;
 		}
@@ -182,7 +240,7 @@ namespace Implementation
 			return board;
 		}
 
-		private bool AllConnected(Dictionary<Point2DKey, Point2D> board)//denna får träff på mindre circulära problem
+		private bool AllConnected(Dictionary<Point2DKey, Point2D> board, Point2DKey startValue)
 		{
 			foreach (var item in board.Values)
 			{
@@ -190,13 +248,62 @@ namespace Implementation
 				if (!item
 					.Neighbours
 					.Where(x => directions.Contains(x.orientation))
-					.All(x => GetValue(x.Neighbour.C) > 0))
+					.All(x => GetValue(x.Neighbour.C) >0))
 				{
 					return false;
 				}
 			}
-			return true;
+
+			var visited = new HashSet<Point2DKey>();
+			Point2D current = board[startValue];
+			var guessingValues = new[] { '|', '-', 'F', '7', 'L', 'J', };
+
+			while (current != null)
+			{
+				visited.Add(current.Key);
+
+				var nextKey = current.Neighbours
+					//.Select(x => x.Neighbour.Key)
+					.Where(x => !visited.Contains(x.Neighbour.Key))
+					.Where(x => Day09Helper.GetDirections(board[x.Neighbour.Key].C).Contains(x.orientation.GetOposite()))
+					.Select(x => x.Neighbour.Key)
+					.FirstOrDefault()
+					;
+				if (nextKey != null)
+				{
+					current = board[nextKey];
+				}
+				else
+				{
+					break;
+				}
+
+			}
+			if(board.Where(x => guessingValues.Contains( x.Value.C)).All(x => visited.Contains(x.Key)))
+			{
+				this.Print(board, current.Key);
+
+				return true;
+			}
+
+
+			return false;
 		}
+		//private bool AllConnected(Dictionary<Point2DKey, Point2D> board)//denna får träff på mindre circulära problem
+		//{
+		//	foreach (var item in board.Values)
+		//	{
+		//		var directions = Day09Helper.GetDirections(item.C);
+		//		if (!item
+		//			.Neighbours
+		//			.Where(x => directions.Contains(x.orientation))
+		//			.All(x => GetValue(x.Neighbour.C) > 0))
+		//		{
+		//			return false;
+		//		}
+		//	}
+		//	return true;
+		//}
 		private long CalculateResult(Dictionary<Point2DKey, Point2D> board)
 		{
 			var result = 0L;
@@ -268,6 +375,17 @@ _ => 0
 			}
 			foreach (var row in result.Values)
 			{
+				//foreach (var v in map[row.Key].Neighbours)
+				//{
+				//	if (v.Neighbour.C != 'X')
+				//	{
+				//		row.Neighbours.Add((Point2D.CreateOutOfBounds(), v.orientation));
+				//	}
+				//	else
+				//	{
+				//		row.Neighbours.Add((result[v.Neighbour.Key], v.orientation));
+				//	}
+				//}
 				foreach (var v in row.Key.GetNeighbours())
 				{
 					if (result.ContainsKey(v.key))
