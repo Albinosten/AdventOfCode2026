@@ -26,22 +26,22 @@ public sealed partial class Day09Tests
 	}
 	
 	[TestMethod]
-	public void Day09_Second_Test()
+	public async Task Day09_Second_Test()
 	{		
 		var day = new Day09();
 		var files = Filereader.GetInputs(day, true);
 
-		var result = day.Second(files);
+		var result = await day.Second(files);
 		Assert.AreEqual(2663193, result);
 	}
 
 	[TestMethod]
-	public void Day09_Second()
+	public async Task Day09_SecondAsync()
 	{
 		var day = new Day09();
 		var files = Filereader.GetInputs(day);
 
-		var result = day.Second(files);
+		var result = await day.Second(files);
 		Assert.AreEqual(0, result);
 	}
 }
