@@ -100,14 +100,15 @@ namespace Implementation
 
 			var stopwatch = new Stopwatch();
 			stopwatch.Start();
+			int busy = 0;
 
-
-			Action run = () =>
-			{
-				while (stack.Count > 0)
+			//Action run = () =>
+			//{
+				var spin = new SpinWait();
+				while (true)
 				{
-					var tries = 3;
-					if (tries > 0 && this.TryPop(stack, out var s))
+					Interlocked.Increment(ref busy);
+					if (this.TryPop(stack, out var s))
 					{
 						Interlocked.Increment(ref c);
 						if (c % 10000 == 0)
@@ -147,7 +148,6 @@ namespace Implementation
 									var newVisited = s.visited.ToHashSet();
 									newVisited.Add(s.current.Key);
 
-									//queue.Enqueue((newCurrent, newVisited, newMap, CalculateResult(newMap)), newVisited.Count);
 									this.Push(stack,(newCurrent, newVisited, newMap));
 								}
 							}
@@ -157,70 +157,57 @@ namespace Implementation
 								if (unmarked < minUnmarked)
 								{
 									minUnmarked = unmarked;
-									Console.WriteLine("Count of unmarked: " + unmarked + "	queue size: " + stack.Count + "	tries: " + c + "	time: " + stopwatch.Elapsed.ToString("hh\\:mm\\:ss\\.ff"));
+									Console.WriteLine("Count of unmarked: " + unmarked + "	tries: " + c + "	stack count: " + stack.Count +  "	time: " + stopwatch.Elapsed.ToString("hh\\:mm\\:ss\\.ff"));
 								}
 
 								var newValues = guessingValues
-										.Where(s.current.CanFit)
+										.Where(x => this.CanFit(s.current, x))
 										.ToList();
 								foreach (var value in newValues)
 								{
 
-									var newMap = this.Clone(s.map);
-									var newCurrent = newMap[s.current.Key];
-									newCurrent.C = value;
-									//if (this.ShouldAddd(s.map, s.current.Key))
-									if (this.ShouldAddd(newMap, s.current.Key))
+									var potential = s.map[s.current.Key];
+									var beforeValue = potential.C;
+									potential.C = value;
+									if (this.ShouldAddd(s.map, s.current.Key))
 									{
+										var newMap = this.Clone(s.map);
+										var newCurrent = newMap[s.current.Key];
+										newCurrent.C = value;
 										//queue.Enqueue((newCurrent, newVisited, newMap, CalculateResult(newMap)), newVisited.Count);
 										var newVisited = s.visited.ToHashSet();
 										this.Push(stack, (newCurrent, newVisited, newMap));
 									}
+									potential.C = beforeValue;
 								}
 							}
 						}
+						Interlocked.Decrement(ref busy);
 					}
 					else
 					{
-						Thread.Sleep(500);
-						tries--;
+						Interlocked.Decrement(ref busy);
+						if(Volatile.Read(ref busy) == 0 && stack.IsEmpty)
+						{
+							break;
+						}
+						spin.SpinOnce();
 					}
 				}
-			};
+			//};
 
-			var tasks = new Task[Environment.ProcessorCount];
-			for (int i = 0; i < tasks.Length; i++)
-			{
-				tasks[i] = Task.Factory.StartNew(run);
-			}
-			await Task.WhenAll(tasks);
+			//var tasks = new Task[4];
+			//for (int i = 0; i < tasks.Length; i++)
+			//{
+			//	tasks[i] = Task.Factory.StartNew(run);
+			//}
+			//await Task.WhenAll(tasks);
 
 			if (stack.Count > 0) 
 			{
 				throw new Exception("Did not run all tasks");
 			}
 			return maxResult;
-		}
-
-		private bool ValidateNewNumber(Point2D current, Dictionary<Point2DKey, Point2D> map)
-		{
-			foreach (var nKey in current.Neighbours.Select(x => x.Neighbour.Key))
-			{
-				var neighbour = map[nKey];
-				var c = neighbour
-					.Neighbours
-					.Where(x => Day09Helper.GetDirections(x.Neighbour.C).Contains(x.orientation.GetOposite()))
-					.Where(x => GetValue(x.Neighbour.C) > 0)
-					.ToList();
-
-				if(c.Count > 2)
-				{
-					//this.Print(map, current.Key);
-					return false;
-				}
-
-			}
-			return true;
 		}
 		private bool TryPop(ConcurrentStack<(Point2D current, HashSet<Point2DKey> visited, Dictionary<Point2DKey, Point2D> map)> stack, out (Point2D current, HashSet<Point2DKey> visited, Dictionary<Point2DKey, Point2D> map) result)
 		{
@@ -255,7 +242,7 @@ namespace Implementation
 					totalCount++;
 					var point = canGuesses[i];
 					var newValues = guessingValues
-						.Where(point.CanFit)
+						.Where(x => this.CanFit(point, x))
 						.ToList();
 
 					if (newValues.Count == 1)
@@ -440,7 +427,32 @@ _ => 0
 
 			return result;
 		}
+		public bool CanFit(Point2D point,char c)
+		{
+			var directions = Day09Helper.GetDirections(c);
+			foreach (var direction in new[] { Orientation.Down, Orientation.Up, Orientation.Right, Orientation.Left })
+			{
+				var n = point.Neighbours.SingleOrDefault(x => x.orientation == direction);
+				var neighbourDirections = Day09Helper.GetDirections(n.Neighbour.C);
+				if (directions.Contains(direction))
+				{
+					if (!neighbourDirections.Contains(direction.GetOposite()))
+					{
+						return false;
+					}
+				}
+				else
+				{
+					if (n.Neighbour.C != '.' && n.Neighbour.C != '#' && neighbourDirections.Contains(direction.GetOposite()))
+					{
+						return false;
+					}
+				}
 
+
+			}
+			return true;
+		}
 	}
 	public record Point2DKey
 	{
@@ -470,32 +482,7 @@ J connects to the tile above it and the tile to the left.
 
 		private Point2DKey key;
 		public Point2DKey Key => key ??= Point2DKey.Create(this.X,this.Y);
-		public bool CanFit(char c)
-		{
-			var directions = Day09Helper.GetDirections(c);
-			foreach (var direction in new[] { Orientation.Down, Orientation.Up, Orientation.Right, Orientation.Left }) 
-			{
-				var n = this.Neighbours.SingleOrDefault(x => x.orientation == direction);
-				var neighbourDirections = Day09Helper.GetDirections(n.Neighbour.C);
-				if(directions.Contains(direction))
-				{
-					if (!neighbourDirections.Contains(direction.GetOposite()))
-					{
-						return false;
-					}
-				}
-				else
-				{
-					if(n.Neighbour.C != '.'&& n.Neighbour.C != '#' && neighbourDirections.Contains(direction.GetOposite()))
-					{
-						return false;
-					}
-				}
-
-
-			}
-			return true;
-		}
+		
 
 		public Point2D()
 		{
