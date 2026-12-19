@@ -23,6 +23,19 @@
 				(Point2DKey.Create(key.X,key.Y - 1),Orientation.Up),//up
 			};
 		}
+		public static List<((int x, int y) key, Orientation orientation)> GetNeighbours(this (int x,int y) key)
+		{
+			var result = new List<((int x, int y), Orientation)>()
+			{
+				((key.x + 1,key.y),Orientation.Right),//right
+				((key.x,key.y + 1),Orientation.Down),//down
+				((key.x - 1,key.y),Orientation.Left),//left
+				((key.x,key.y - 1),Orientation.Up),//up
+			};
+
+			return result;
+
+		}
 		public static List<List<T>> GetPermutations<T>(this IEnumerable<T> list, int length, bool allowRepetition = false)
 		{
 			var items = list.ToList();
