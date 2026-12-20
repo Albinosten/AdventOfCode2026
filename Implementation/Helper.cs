@@ -13,16 +13,6 @@
 			Orientation.Right=> Orientation.Left,
 			Orientation.Left=> Orientation.Right,
 		};
-		public static List<(Point2DKey key, Orientation orientation)> GetNeighbours(this Point2DKey key)
-		{
-			return new List<(Point2DKey, Orientation)>()
-			{
-				(Point2DKey.Create(key.X + 1,key.Y),Orientation.Right),//right
-				(Point2DKey.Create(key.X,key.Y + 1),Orientation.Down),//down
-				(Point2DKey.Create(key.X - 1,key.Y),Orientation.Left),//left
-				(Point2DKey.Create(key.X,key.Y - 1),Orientation.Up),//up
-			};
-		}
 		public static List<((int x, int y) key, Orientation orientation)> GetNeighbours(this (int x,int y) key)
 		{
 			var result = new List<((int x, int y), Orientation)>()
